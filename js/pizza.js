@@ -481,6 +481,7 @@ function startGame() {
   timeLeft = 30;
   lives = 3;
   playerPosition = 50;
+  fallingSpeed = 3; // СБРОС СКОРОСТИ
   
   updateStats();
   
@@ -490,7 +491,7 @@ function startGame() {
     updateStats();
     
     if (timeLeft <= 0) {
-      endGame();
+      endGame(true); // ПОБЕДА!
     }
   }, 1000);
   
@@ -521,16 +522,64 @@ function resetGame() {
   gameOver.style.display = 'none';
 }
 
-function endGame() {
+function endGame(isWin = false) {
   stopGame();
   document.getElementById('finalScore').textContent = score;
+  
+  const gameOverTitle = gameOver.querySelector('h2');
+  const gameOverText = gameOver.querySelector('p');
+  
+  if (isWin) {
+    gameOverTitle.textContent = '🎉 YOU WIN! 🎉';
+    gameOverTitle.style.color = '#4CAF50';
+    gameOverText.innerHTML = `Amazing! Your Score: <span id="finalScore">${score}</span><br><span style="color: #4CAF50; font-size: 16px;">You survived all 30 seconds!</span>`;
+  } else {
+    gameOverTitle.textContent = 'GAME OVER!';
+    gameOverTitle.style.color = '#FF8008';
+    gameOverText.innerHTML = `Your Score: <span id="finalScore">${score}</span><br><span style="color: #ff4444; font-size: 16px;">Better luck next time!</span>`;
+  }
+  
   gameOver.style.display = 'block';
 }
 
 function updateStats() {
   document.getElementById('scoreValue').textContent = score;
   document.getElementById('timeValue').textContent = timeLeft;
-  document.getElementById('livesValue').textContent = '❤️'.repeat(Math.max(0, lives));
+  
+  // Красный цвет когда мало времени
+  const timeElement = document.getElementById('timeValue');
+  if (timeLeft <= 10) {
+    timeElement.style.color = '#ff4444';
+    timeElement.style.animation = 'pulse 0.5s ease-in-out infinite';
+  } else if (timeLeft <= 20) {
+    timeElement.style.color = '#ffaa00';
+  } else {
+    timeElement.style.color = 'white';
+    timeElement.style.animation = 'none';
+  }
+  
+  // Жизни с цветом
+  const livesElement = document.getElementById('livesValue');
+  livesElement.textContent = '❤️'.repeat(Math.max(0, lives));
+  
+  if (lives === 1) {
+    livesElement.style.animation = 'shake 0.3s infinite';
+  } else {
+    livesElement.style.animation = 'none';
+  }
+}
+
+// Всплывающие очки
+function createScorePopup(x, y) {
+  const popup = document.createElement('div');
+  popup.className = 'score-popup';
+  popup.textContent = '+10';
+  popup.style.left = x + 'px';
+  popup.style.top = y + 'px';
+  
+  gameArea.appendChild(popup);
+  
+  setTimeout(() => popup.remove(), 1000);
 }
 
 function spawnItem() {
@@ -572,13 +621,25 @@ function spawnItem() {
       itemRect.left <= playerRect.right
     ) {
       clearInterval(checkCollision);
-      
       if (item.dataset.type === 'pizza') {
+  // ... существующий код ...
+  playVisualSound('pizza');
+} else {
+  // ... существующий код ...
+  playVisualSound('bomb');
+}
+      
+    if (item.dataset.type === 'pizza') {
         // Поймали пиццу
         score += 10;
         item.style.animation = 'none';
         item.style.fontSize = '70px';
         item.style.transition = 'all 0.3s ease';
+        
+        // Анимация "взрыва" пиццы
+        item.style.transform = 'scale(1.5) rotate(360deg)';
+        item.style.opacity = '0';
+        
         setTimeout(() => item.remove(), 300);
         
         // Звуковой эффект (визуальный)
@@ -586,22 +647,34 @@ function spawnItem() {
         setTimeout(() => {
           player.style.transform = 'translateX(-50%) scale(1)';
         }, 200);
+        
+        // Создаем эффект "+10"
+        createScorePopup(itemRect.left, itemRect.top);
+        
       } else {
         // Попали бомбой
         lives--;
-        item.remove();
+        
+        // Эффект "взрыва" бомбы
+        item.textContent = '💥';
+        item.style.fontSize = '80px';
+        item.style.animation = 'none';
+        
+        setTimeout(() => item.remove(), 300);
         
         // Эффект тряски
         player.style.animation = 'shake 0.3s';
+        gameArea.style.animation = 'shake 0.3s';
+        
         setTimeout(() => {
           player.style.animation = '';
+          gameArea.style.animation = '';
         }, 300);
         
         if (lives <= 0) {
-          endGame();
+          endGame(false); // ПОРАЖЕНИЕ
         }
       }
-      
       updateStats();
     }
     
@@ -661,3 +734,22 @@ setInterval(() => {
     fallingSpeed -= 0.1;
   }
 }, 10000);
+
+// Визуальный "звук" при ловле пиццы
+function playVisualSound(type) {
+  const sound = document.createElement('div');
+  sound.className = 'visual-sound';
+  sound.textContent = type === 'pizza' ? '🍕' : '💥';
+  sound.style.position = 'absolute';
+  sound.style.top = '50%';
+  sound.style.left = '50%';
+  sound.style.transform = 'translate(-50%, -50%)';
+  sound.style.fontSize = '100px';
+  sound.style.opacity = '0';
+  sound.style.zIndex = '1000';
+  sound.style.pointerEvents = 'none';
+  sound.style.animation = 'soundPulse 0.5s ease-out';
+  
+  gameArea.appendChild(sound);
+  setTimeout(() => sound.remove(), 500);
+}

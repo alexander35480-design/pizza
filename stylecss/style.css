@@ -34,7 +34,6 @@ header {
 }
 
 /* НАВИГАЦИЯ */
-/* НАВИГАЦИЯ */
 .header-nav {
     display: flex;
     gap: 80px;
@@ -1673,5 +1672,63 @@ h1, h2, h3 {
   
   .falling-item {
     font-size: 40px;
+  }
+}
+
+
+/* ВСПЛЫВАЮЩИЕ ОЧКИ */
+.score-popup {
+  position: absolute;
+  color: #4CAF50;
+  font-size: 32px;
+  font-weight: 700;
+  z-index: 100;
+  pointer-events: none;
+  animation: scoreFloat 1s ease-out forwards;
+  text-shadow: 
+    0 0 10px rgba(76, 175, 80, 0.8),
+    0 0 20px rgba(76, 175, 80, 0.6);
+}
+
+@keyframes scoreFloat {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100px) scale(1.5);
+  }
+}
+
+/* ПУЛЬСАЦИЯ ДЛЯ ТАЙМЕРА */
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+/* УЛУЧШЕННЫЙ SHAKE */
+@keyframes shake {
+  0%, 100% { transform: translateX(-50%); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(calc(-50% - 10px)); }
+  20%, 40%, 60%, 80% { transform: translateX(calc(-50% + 10px)); }
+}
+
+@keyframes soundPulse {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2);
   }
 }
