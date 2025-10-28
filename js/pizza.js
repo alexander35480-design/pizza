@@ -317,7 +317,77 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   });
 });
 
-// ==================== 13. ACTIVE NAV LINK ====================
+// ==================== 13. СОЗДАНИЕ ПЛАВНОГО КРУЖКА ====================
+document.addEventListener('DOMContentLoaded', () => {
+  const nav = document.querySelector('.header-nav');
+  const navLinks = document.querySelectorAll('.header-nav__link');
+  
+  // Создаем кружок
+  const dot = document.createElement('div');
+  dot.className = 'nav-dot';
+  nav.appendChild(dot);
+  
+  // Функция для перемещения кружка
+  function moveDot(link) {
+    const linkRect = link.getBoundingClientRect();
+    const navRect = nav.getBoundingClientRect();
+    
+    // Вычисляем позицию относительно nav
+    const leftPosition = linkRect.left - navRect.left + (linkRect.width / 2);
+    
+    dot.style.left = `${leftPosition}px`;
+    dot.classList.add('active');
+  }
+  
+  // Инициализация при загрузке
+  const activeLink = document.querySelector('.header-nav__link.active');
+  if (activeLink) {
+    setTimeout(() => moveDot(activeLink), 100);
+  }
+  
+  // Обновляем позицию при скролле
+  const sections = document.querySelectorAll('section[id]');
+  
+  window.addEventListener('scroll', () => {
+    let current = '';
+    
+    sections.forEach(section => {
+      const sectionTop = section.offsetTop;
+      const sectionHeight = section.clientHeight;
+      
+      if (window.pageYOffset >= sectionTop - 200) {
+        current = section.getAttribute('id');
+      }
+    });
+    
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === `#${current}`) {
+        link.classList.add('active');
+        moveDot(link);
+      }
+    });
+  });
+  
+  // Клик по ссылке
+  navLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+      navLinks.forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+      moveDot(link);
+    });
+  });
+  
+  // Пересчет при ресайзе окна
+  window.addEventListener('resize', () => {
+    const activeLink = document.querySelector('.header-nav__link.active');
+    if (activeLink) {
+      moveDot(activeLink);
+    }
+  });
+});
+
+// ==================== 14. ACTIVE NAV LINK с плавным кружком ====================
 const sections = document.querySelectorAll('section[id]');
 const navLinks = document.querySelectorAll('.header-nav__link');
 
@@ -341,3 +411,253 @@ window.addEventListener('scroll', () => {
   });
 });
 
+
+// Инициализация при загрузке
+window.addEventListener('load', () => {
+  const activeLink = document.querySelector('.header-nav__link.active');
+  if (activeLink) {
+    activeLink.classList.add('active');
+  }
+});
+
+// ==================== PIZZA CATCH GAME ====================
+const startGameBtn = document.getElementById('startGameBtn');
+const pizzaGameModal = document.getElementById('pizzaGameModal');
+const closeGameBtn = document.getElementById('closeGameBtn');
+const startGamePlayBtn = document.getElementById('startGamePlayBtn');
+const restartGameBtn = document.getElementById('restartGameBtn');
+const gameArea = document.getElementById('gameArea');
+const player = document.getElementById('player');
+const gameInstructions = document.getElementById('gameInstructions');
+const gameOver = document.getElementById('gameOver');
+
+let score = 0;
+let timeLeft = 30;
+let lives = 3;
+let gameActive = false;
+let gameInterval;
+let timerInterval;
+let playerPosition = 50; // процент от ширины
+let playerSpeed = 3;
+let fallingSpeed = 3;
+
+// Открытие игры
+startGameBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  pizzaGameModal.classList.add('show');
+  document.body.style.overflow = 'hidden';
+});
+
+// Закрытие игры
+closeGameBtn.addEventListener('click', () => {
+  pizzaGameModal.classList.remove('show');
+  document.body.style.overflow = 'auto';
+  stopGame();
+  resetGame();
+});
+
+// Закрытие по клику вне
+pizzaGameModal.addEventListener('click', (e) => {
+  if (e.target === pizzaGameModal) {
+    pizzaGameModal.classList.remove('show');
+    document.body.style.overflow = 'auto';
+    stopGame();
+    resetGame();
+  }
+});
+
+// Старт игры
+startGamePlayBtn.addEventListener('click', startGame);
+restartGameBtn.addEventListener('click', () => {
+  resetGame();
+  startGame();
+});
+
+function startGame() {
+  gameInstructions.style.display = 'none';
+  gameOver.style.display = 'none';
+  gameActive = true;
+  score = 0;
+  timeLeft = 30;
+  lives = 3;
+  playerPosition = 50;
+  
+  updateStats();
+  
+  // Таймер
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateStats();
+    
+    if (timeLeft <= 0) {
+      endGame();
+    }
+  }, 1000);
+  
+  // Спавн объектов
+  gameInterval = setInterval(spawnItem, 1000);
+}
+
+function stopGame() {
+  gameActive = false;
+  clearInterval(gameInterval);
+  clearInterval(timerInterval);
+  
+  // Удаляем все падающие объекты
+  document.querySelectorAll('.falling-item').forEach(item => item.remove());
+}
+
+function resetGame() {
+  score = 0;
+  timeLeft = 30;
+  lives = 3;
+  playerPosition = 50;
+  gameActive = false;
+  
+  player.style.left = '50%';
+  updateStats();
+  
+  gameInstructions.style.display = 'block';
+  gameOver.style.display = 'none';
+}
+
+function endGame() {
+  stopGame();
+  document.getElementById('finalScore').textContent = score;
+  gameOver.style.display = 'block';
+}
+
+function updateStats() {
+  document.getElementById('scoreValue').textContent = score;
+  document.getElementById('timeValue').textContent = timeLeft;
+  document.getElementById('livesValue').textContent = '❤️'.repeat(Math.max(0, lives));
+}
+
+function spawnItem() {
+  if (!gameActive) return;
+  
+  const item = document.createElement('div');
+  item.className = 'falling-item';
+  
+  // 70% шанс пиццы, 30% бомбы
+  const isPizza = Math.random() > 0.3;
+  item.textContent = isPizza ? '🍕' : '💣';
+  item.dataset.type = isPizza ? 'pizza' : 'bomb';
+  
+  // Случайная позиция по X
+  const randomX = Math.random() * 90 + 5; // от 5% до 95%
+  item.style.left = randomX + '%';
+  
+  // Случайная скорость падения
+  const duration = (Math.random() * 2 + fallingSpeed) + 's';
+  item.style.animationDuration = duration;
+  
+  gameArea.appendChild(item);
+  
+  // Проверка столкновения
+  const checkCollision = setInterval(() => {
+    if (!gameActive || !document.body.contains(item)) {
+      clearInterval(checkCollision);
+      return;
+    }
+    
+    const itemRect = item.getBoundingClientRect();
+    const playerRect = player.getBoundingClientRect();
+    
+    // Проверка пересечения
+    if (
+      itemRect.bottom >= playerRect.top &&
+      itemRect.top <= playerRect.bottom &&
+      itemRect.right >= playerRect.left &&
+      itemRect.left <= playerRect.right
+    ) {
+      clearInterval(checkCollision);
+      
+      if (item.dataset.type === 'pizza') {
+        // Поймали пиццу
+        score += 10;
+        item.style.animation = 'none';
+        item.style.fontSize = '70px';
+        item.style.transition = 'all 0.3s ease';
+        setTimeout(() => item.remove(), 300);
+        
+        // Звуковой эффект (визуальный)
+        player.style.transform = 'translateX(-50%) scale(1.2)';
+        setTimeout(() => {
+          player.style.transform = 'translateX(-50%) scale(1)';
+        }, 200);
+      } else {
+        // Попали бомбой
+        lives--;
+        item.remove();
+        
+        // Эффект тряски
+        player.style.animation = 'shake 0.3s';
+        setTimeout(() => {
+          player.style.animation = '';
+        }, 300);
+        
+        if (lives <= 0) {
+          endGame();
+        }
+      }
+      
+      updateStats();
+    }
+    
+    // Удаляем если упал
+    if (itemRect.top > window.innerHeight) {
+      clearInterval(checkCollision);
+      item.remove();
+    }
+  }, 50);
+}
+
+// Управление игроком
+let keys = {};
+
+document.addEventListener('keydown', (e) => {
+  if (!gameActive) return;
+  keys[e.key] = true;
+  
+  if (keys['ArrowLeft'] || keys['a'] || keys['A']) {
+    playerPosition = Math.max(5, playerPosition - playerSpeed);
+  }
+  if (keys['ArrowRight'] || keys['d'] || keys['D']) {
+    playerPosition = Math.min(95, playerPosition + playerSpeed);
+  }
+  
+  player.style.left = playerPosition + '%';
+});
+
+document.addEventListener('keyup', (e) => {
+  keys[e.key] = false;
+});
+
+// Управление на мобильных (touch)
+let touchStartX = 0;
+
+gameArea.addEventListener('touchstart', (e) => {
+  touchStartX = e.touches[0].clientX;
+});
+
+gameArea.addEventListener('touchmove', (e) => {
+  if (!gameActive) return;
+  e.preventDefault();
+  
+  const touchX = e.touches[0].clientX;
+  const diff = touchX - touchStartX;
+  
+  playerPosition += diff / 10;
+  playerPosition = Math.max(5, Math.min(95, playerPosition));
+  
+  player.style.left = playerPosition + '%';
+  touchStartX = touchX;
+});
+
+// Увеличение сложности со временем
+setInterval(() => {
+  if (gameActive && fallingSpeed > 1.5) {
+    fallingSpeed -= 0.1;
+  }
+}, 10000);

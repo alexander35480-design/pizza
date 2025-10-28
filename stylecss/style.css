@@ -34,11 +34,13 @@ header {
 }
 
 /* НАВИГАЦИЯ */
+/* НАВИГАЦИЯ */
 .header-nav {
     display: flex;
     gap: 80px;
     align-items: center;
     justify-content: center;
+    position: relative; /* ДЛЯ АБСОЛЮТНОГО ПОЗИЦИОНИРОВАНИЯ КРУЖКА */
 }
 
 .header-nav__link {
@@ -47,6 +49,7 @@ header {
     text-decoration: none;
     font-size: 20px;
     transition: all 0.3s ease;
+    z-index: 2;
 }
 
 .header-nav__link:hover {
@@ -59,16 +62,30 @@ header {
     -webkit-text-fill-color: transparent;
 }
 
+/* УБИРАЕМ СТАРЫЙ КРУЖОК */
 .header-nav__link.active::after {
-    content: '';
+    display: none; /* ОТКЛЮЧАЕМ СТАРУЮ ВЕРСИЮ */
+}
+
+/* НОВЫЙ ПЛАВНЫЙ КРУЖОК */
+.nav-dot {
     position: absolute;
     bottom: -13px;
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0;
     width: 10px;
     height: 10px;
     border-radius: 50%;
     background: linear-gradient(90deg, #FF8008, #FF4B2B);
+    transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    opacity: 0;
+    transform: translateX(-50%) scale(0);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.nav-dot.active {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
 }
 
 /* ПРАВАЯ ЧАСТЬ HEADER */
@@ -1444,3 +1461,217 @@ h1, h2, h3 {
   will-change: transform;
 }
 
+.nav-dot.active {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+    box-shadow: 
+        0 0 10px rgba(255, 128, 8, 0.6),
+        0 0 20px rgba(255, 128, 8, 0.4),
+        0 0 30px rgba(255, 128, 8, 0.2);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 
+            0 0 10px rgba(255, 128, 8, 0.6),
+            0 0 20px rgba(255, 128, 8, 0.4),
+            0 0 30px rgba(255, 128, 8, 0.2);
+    }
+    50% {
+        box-shadow: 
+            0 0 15px rgba(255, 128, 8, 0.8),
+            0 0 30px rgba(255, 128, 8, 0.6),
+            0 0 45px rgba(255, 128, 8, 0.4);
+    }
+}
+
+/* ==================== PIZZA GAME ==================== */
+.game-modal {
+  z-index: 10001;
+}
+
+.game-container {
+  background: linear-gradient(135deg, rgba(20, 8, 0, 0.98), rgba(31, 7, 0, 0.98));
+  border-radius: 24px;
+  width: 95%;
+  max-width: 800px;
+  height: 90vh;
+  max-height: 700px;
+  position: relative;
+  border: 3px solid rgba(255, 128, 8, 0.5);
+  box-shadow: 0 0 50px rgba(255, 128, 8, 0.3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.game-close {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 40px;
+  color: #888;
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.3s ease;
+}
+
+.game-close:hover {
+  color: #FF8008;
+  transform: rotate(90deg);
+}
+
+.game-header {
+  padding: 20px 30px;
+  background: rgba(255, 128, 8, 0.1);
+  border-bottom: 2px solid rgba(255, 128, 8, 0.3);
+}
+
+.game-header h2 {
+  color: white;
+  text-align: center;
+  font-size: 32px;
+  margin-bottom: 15px;
+  text-shadow: 0 0 10px rgba(255, 128, 8, 0.5);
+}
+
+.game-stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 20px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.stat-label {
+  color: #888;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.stat-value {
+  color: white;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.game-area {
+  flex: 1;
+  position: relative;
+  background: linear-gradient(180deg, rgba(30, 12, 0, 0.5), rgba(31, 7, 0, 0.8));
+  overflow: hidden;
+}
+
+.player {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 60px;
+  z-index: 5;
+  transition: left 0.1s linear;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+}
+
+.falling-item {
+  position: absolute;
+  font-size: 50px;
+  z-index: 3;
+  animation: fall linear;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+}
+
+@keyframes fall {
+  from {
+    top: -60px;
+  }
+  to {
+    top: 100%;
+  }
+}
+
+.game-instructions,
+.game-over {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.9);
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  z-index: 10;
+  border: 2px solid rgba(255, 128, 8, 0.5);
+}
+
+.game-instructions p,
+.game-over p {
+  color: #aaa;
+  font-size: 18px;
+  margin-bottom: 15px;
+}
+
+.game-over h2 {
+  color: #FF8008;
+  font-size: 48px;
+  margin-bottom: 20px;
+  animation: bounce 0.5s ease;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.start-game-btn {
+  padding: 15px 40px;
+  border: none;
+  border-radius: 50px;
+  background: linear-gradient(90deg, #FF8008, #FF4B2B);
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 20px;
+  text-transform: uppercase;
+}
+
+.start-game-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(255, 78, 21, 0.5);
+}
+
+/* АДАПТИВ ДЛЯ ИГРЫ */
+@media (max-width: 768px) {
+  .game-container {
+    width: 100%;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+  
+  .game-header h2 {
+    font-size: 24px;
+  }
+  
+  .stat-value {
+    font-size: 20px;
+  }
+  
+  .player {
+    font-size: 50px;
+  }
+  
+  .falling-item {
+    font-size: 40px;
+  }
+}
